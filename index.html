@@ -31,7 +31,7 @@
 <p id="result" class="result" role="status" hidden></p>
 <button id="spin">Spin to reveal</button>
 <button id="next" hidden>Hide and pass</button>
-<button id="restart" class="secondary" hidden>Start a new draw</button>
+<button type="button" id="restart" class="secondary">Reset draw</button>
 </section>
 <p class="note">Play on one device. Pass it around and let each player reveal their own match. Keep this tab open until everyone has had a turn.</p>
 </section>
@@ -59,6 +59,7 @@ const restart = byId('restart');
 let names = [];
 let matches = [];
 let turn = 0;
+let revealTimer;
 const wheel = byId('wheel');
 const labels = wheel.querySelector('.ornaments');
 const decorations = labels.innerHTML;
@@ -126,7 +127,7 @@ function showTurn() {
   spin.hidden = finished;
   spin.disabled = false;
   next.hidden = true;
-  restart.hidden = !finished;
+  restart.textContent = finished ? 'Start a new draw' : 'Reset draw';
   player.focus();
 }
 
@@ -167,7 +168,7 @@ spin.addEventListener('click', () => {
     next.focus();
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
-  else setTimeout(reveal, 1750);
+  else revealTimer = setTimeout(reveal, 1750);
 });
 
 next.addEventListener('click', () => {
@@ -179,6 +180,13 @@ next.addEventListener('click', () => {
   }
 });
 restart.addEventListener('click', () => {
+  clearTimeout(revealTimer);
+  names = [];
+  matches = [];
+  turn = 0;
+  result.hidden = true;
+  result.textContent = '';
+  next.hidden = true;
   draw.hidden = true;
   setup.hidden = false;
   updateWheel(readNames());
