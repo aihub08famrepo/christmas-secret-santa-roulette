@@ -7,11 +7,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4df;background:radial-gradient(ellipse at 78% 28%,#204b3c,transparent 60%),#0b241e;font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff28;padding-bottom:20px;font-size:14px}.brand{font-weight:750}.tag,.eyebrow{color:#e8c380;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800}.layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:48px}h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(52px,8vw,105px);line-height:.91;letter-spacing:-.065em;margin:14px 0 20px}h1 em{color:#f2bd76;font-weight:400}p{line-height:1.55;color:#c7d7c9}.card{background:#fff3dc;color:#20382e;border-radius:20px;padding:22px;box-shadow:0 18px 40px #03110f55;margin-top:26px}.card p{color:#4c6156;margin:8px 0 14px}.card h2{font-size:27px}label{display:block;font-weight:700;margin-bottom:8px}textarea{width:100%;resize:vertical;min-height:105px;padding:11px;border:1px solid #8a9b8d;border-radius:9px;background:#fffbef;font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:9px;background:#a62432;color:#fff8e9;padding:12px 18px;font:700 15px system-ui;width:100%;margin-top:10px}button:hover{background:#861928}button.secondary{background:transparent;border:1px solid #697c70;color:#263d33}button:disabled{opacity:.65;cursor:wait}:focus-visible{outline:3px solid #db8c39;outline-offset:3px}.error{color:#8f1727!important;font-weight:700}.wheel-area{position:relative;margin:auto;width:min(100%,460px);text-align:center}.wheel{aspect-ratio:1;border:10px solid #e5bc73;border-radius:50%;background:repeating-conic-gradient(from -22.5deg,#b52f40 0 44deg,#efd59a 44deg 45deg,#27604a 45deg 89deg,#efd59a 89deg 90deg);box-shadow:0 0 0 4px #9b6c39,0 25px 60px #04150f99,inset 0 0 60px #0005;display:grid;place-items:center;transition:transform 1.75s cubic-bezier(.15,.75,.16,1)}.wheel span{display:grid;place-items:center;width:32%;aspect-ratio:1;background:#f9e4b8;border:4px double #955f37;border-radius:50%;font-size:clamp(30px,7vw,68px);z-index:1}.ornaments{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ornaments b{position:absolute;font-size:clamp(18px,4vw,37px);transform:rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));text-shadow:0 2px 5px #0005}.wheel{position:relative;container-type:inline-size}.ornaments b{--radius:34cqi}.pointer{position:absolute;z-index:2;left:50%;top:-14px;transform:translateX(-50%);width:32px;height:37px;background:#ffda94;clip-path:polygon(0 0,100% 0,50% 100%)}.result{margin:14px 0!important;font:700 30px Georgia,serif;color:#922234!important;overflow-wrap:anywhere}.note{font-size:13px;margin-top:18px}.card[hidden],[hidden]{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr;gap:36px;padding-top:30px}.wheel-area{width:min(75%,340px)}main{padding-inline:20px}}@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
 .wheel.named .ornaments b{font-size:clamp(7px,var(--label-size),19px);font-weight:800;max-width:31%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(var(--angle)) translateY(-34cqi) rotate(var(--label-angle));color:#fff9e8;text-shadow:0 1px 3px #000}.wheel.named span{width:25%;font-size:clamp(24px,5vw,49px)}
+header .tag{margin-left:auto}button#reset{width:auto;margin:0 0 0 14px;padding:6px 11px;background:transparent;border:1px solid #ffffff55;color:#fff4df}button#reset:hover{background:#ffffff16}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div></header>
+<header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div><button type="button" id="reset">Reset</button></header>
 <div class="layout">
 <section>
 <div class="eyebrow">The Christmas draw</div>
@@ -31,7 +32,7 @@
 <p id="result" class="result" role="status" hidden></p>
 <button id="spin">Spin to reveal</button>
 <button id="next" hidden>Hide and pass</button>
-<button type="button" id="restart" class="secondary">Reset draw</button>
+<button id="restart" class="secondary" hidden>Start a new draw</button>
 </section>
 <p class="note">Play on one device. Pass it around and let each player reveal their own match. Keep this tab open until everyone has had a turn.</p>
 </section>
@@ -127,7 +128,7 @@ function showTurn() {
   spin.hidden = finished;
   spin.disabled = false;
   next.hidden = true;
-  restart.textContent = finished ? 'Start a new draw' : 'Reset draw';
+  restart.hidden = !finished;
   player.focus();
 }
 
@@ -179,7 +180,7 @@ next.addEventListener('click', () => {
     matches = [];
   }
 });
-restart.addEventListener('click', () => {
+function returnToSetup() {
   clearTimeout(revealTimer);
   names = [];
   matches = [];
@@ -190,7 +191,15 @@ restart.addEventListener('click', () => {
   draw.hidden = true;
   setup.hidden = false;
   updateWheel(readNames());
+  error.hidden = true;
+  error.textContent = '';
   namesInput.focus();
+}
+
+restart.addEventListener('click', returnToSetup);
+byId('reset').addEventListener('click', () => {
+  setup.reset();
+  returnToSetup();
 });
 </script>
 </body>
