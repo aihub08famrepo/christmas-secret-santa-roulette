@@ -6,6 +6,7 @@
 <title>Secret Santa Roulette</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4df;background:radial-gradient(ellipse at 78% 28%,#204b3c,transparent 60%),#0b241e;font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff28;padding-bottom:20px;font-size:14px}.brand{font-weight:750}.tag,.eyebrow{color:#e8c380;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800}.layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:48px}h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(52px,8vw,105px);line-height:.91;letter-spacing:-.065em;margin:14px 0 20px}h1 em{color:#f2bd76;font-weight:400}p{line-height:1.55;color:#c7d7c9}.card{background:#fff3dc;color:#20382e;border-radius:20px;padding:22px;box-shadow:0 18px 40px #03110f55;margin-top:26px}.card p{color:#4c6156;margin:8px 0 14px}.card h2{font-size:27px}label{display:block;font-weight:700;margin-bottom:8px}textarea{width:100%;resize:vertical;min-height:105px;padding:11px;border:1px solid #8a9b8d;border-radius:9px;background:#fffbef;font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:9px;background:#a62432;color:#fff8e9;padding:12px 18px;font:700 15px system-ui;width:100%;margin-top:10px}button:hover{background:#861928}button.secondary{background:transparent;border:1px solid #697c70;color:#263d33}button:disabled{opacity:.65;cursor:wait}:focus-visible{outline:3px solid #db8c39;outline-offset:3px}.error{color:#8f1727!important;font-weight:700}.wheel-area{position:relative;margin:auto;width:min(100%,460px);text-align:center}.wheel{aspect-ratio:1;border:10px solid #e5bc73;border-radius:50%;background:repeating-conic-gradient(from -22.5deg,#b52f40 0 44deg,#efd59a 44deg 45deg,#27604a 45deg 89deg,#efd59a 89deg 90deg);box-shadow:0 0 0 4px #9b6c39,0 25px 60px #04150f99,inset 0 0 60px #0005;display:grid;place-items:center;transition:transform 1.75s cubic-bezier(.15,.75,.16,1)}.wheel span{display:grid;place-items:center;width:32%;aspect-ratio:1;background:#f9e4b8;border:4px double #955f37;border-radius:50%;font-size:clamp(30px,7vw,68px);z-index:1}.ornaments{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ornaments b{position:absolute;font-size:clamp(18px,4vw,37px);transform:rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));text-shadow:0 2px 5px #0005}.wheel{position:relative;container-type:inline-size}.ornaments b{--radius:34cqi}.pointer{position:absolute;z-index:2;left:50%;top:-14px;transform:translateX(-50%);width:32px;height:37px;background:#ffda94;clip-path:polygon(0 0,100% 0,50% 100%)}.result{margin:14px 0!important;font:700 30px Georgia,serif;color:#922234!important;overflow-wrap:anywhere}.note{font-size:13px;margin-top:18px}.card[hidden],[hidden]{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr;gap:36px;padding-top:30px}.wheel-area{width:min(75%,340px)}main{padding-inline:20px}}@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
+.wheel.named .ornaments b{font-size:clamp(7px,var(--label-size),19px);font-weight:800;max-width:31%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(var(--angle)) translateY(-34cqi) rotate(var(--label-angle));color:#fff9e8;text-shadow:0 1px 3px #000}.wheel.named span{width:25%;font-size:clamp(24px,5vw,49px)}
 </style>
 </head>
 <body>
@@ -58,7 +59,50 @@ const restart = byId('restart');
 let names = [];
 let matches = [];
 let turn = 0;
+const wheel = byId('wheel');
+const labels = wheel.querySelector('.ornaments');
+const decorations = labels.innerHTML;
 let rotation = 0;
+
+function updateWheel(eligible) {
+  const empty = eligible.length === 0;
+  wheel.style.transition = 'none';
+  wheel.style.transform = '';
+  rotation = 0;
+  wheel.classList.toggle('named', !empty);
+  if (empty) {
+    wheel.style.background = '';
+    labels.innerHTML = decorations;
+  } else {
+    const slice = 360 / eligible.length;
+    const colors = ['#a62432', '#28604a', '#754052', '#415a3c'];
+    wheel.style.background = 'conic-gradient(from ' + (-slice / 2) + 'deg, ' +
+      eligible.map((_, index) => {
+        const start = index * slice;
+        const end = (index + 1) * slice;
+        const border = Math.min(0.7, slice / 8);
+        return colors[index % colors.length] + ' ' + start + 'deg ' + (end - border) +
+          'deg, #efd59a ' + (end - border) + 'deg ' + end + 'deg';
+      }).join(', ') + ')';
+    labels.style.setProperty('--label-size', Math.min(4.6, 325 / eligible.length) + 'cqi');
+    labels.replaceChildren(...eligible.map((name, index) => {
+      const label = document.createElement('b');
+      const angle = index * slice;
+      label.style.setProperty('--angle', angle + 'deg');
+      label.style.setProperty('--label-angle', (angle > 90 && angle < 270 ? 180 : 0) + 'deg');
+      label.textContent = name;
+      return label;
+    }));
+  }
+  void wheel.offsetWidth;
+  wheel.style.transition = '';
+}
+
+function readNames() {
+  return namesInput.value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+}
+
+namesInput.addEventListener('input', () => updateWheel(readNames()));
 
 function assign(count) {
   const recipients = Array.from({length: count}, (_, index) => index);
@@ -73,6 +117,7 @@ function assign(count) {
 
 function showTurn() {
   const finished = turn === names.length;
+  updateWheel(finished ? [] : names.filter((_, index) => index !== turn));
   result.hidden = true;
   result.textContent = '';
   progress.textContent = finished ? 'Draw complete' : 'Player ' + (turn + 1) + ' of ' + names.length;
@@ -87,7 +132,7 @@ function showTurn() {
 
 setup.addEventListener('submit', event => {
   event.preventDefault();
-  const entries = namesInput.value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+  const entries = readNames();
   const unique = new Set(entries.map(name => name.normalize('NFC').toLowerCase()));
   const problem = entries.length < 2 ? 'Add at least two players.' :
     unique.size !== entries.length ? 'Give each player a distinct name or nickname.' : '';
@@ -108,8 +153,10 @@ setup.addEventListener('submit', event => {
 spin.addEventListener('click', () => {
   spin.disabled = true;
   hint.textContent = 'Spinning…';
-  rotation += 1440 + 45 * (1 + Math.floor(Math.random() * 7));
-  byId('wheel').style.transform = 'rotate(' + rotation + 'deg)';
+  const recipient = matches[turn];
+  const sliceIndex = recipient > turn ? recipient - 1 : recipient;
+  rotation = 1800 - sliceIndex * 360 / (names.length - 1);
+  wheel.style.transform = 'rotate(' + rotation + 'deg)';
   const reveal = () => {
     hint.textContent = 'You’re buying a gift for';
     result.hidden = false;
@@ -134,6 +181,7 @@ next.addEventListener('click', () => {
 restart.addEventListener('click', () => {
   draw.hidden = true;
   setup.hidden = false;
+  updateWheel(readNames());
   namesInput.focus();
 });
 </script>
