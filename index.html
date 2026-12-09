@@ -24,47 +24,55 @@
 .wheel.named .ornaments b{font-size:clamp(7px,var(--label-size),19px);font-weight:800;max-width:31%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(var(--angle)) translateY(-34cqi) rotate(var(--label-angle));color:#fff9e8;text-shadow:0 1px 3px #000}.wheel.named span{width:25%;font-size:clamp(24px,5vw,49px)}
 header .tag{margin-left:auto}button#reset{width:auto;margin:0;padding:6px 11px;background:transparent;border:1px solid #ffffff55;color:#fff4df}button#reset:hover{background:#ffffff16}
 </style>
+<style>
+select{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;background:#fffbef;font:inherit;color:inherit}
+.linkbtn{background:none;border:0;color:#80542d;text-decoration:underline;width:auto;padding:4px 0;margin-top:12px;font:600 14px system-ui}.linkbtn:hover{background:none;color:#a62432}
+.stat{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.stat b{font:700 34px Georgia,serif;color:#a62432}
+.bar{height:8px;border-radius:99px;background:#20382e1a;overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a62432,#28604a);transition:width .6s}
+.alldone{background:#28604a;color:#fff8e9!important;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center}
+.wheel.waiting{animation:wobble .5s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.small{font-size:13px}
+</style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="lights" aria-hidden="true" id="lights"></div>
 <main>
-<header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div><button type="button" id="reset">Reset</button></header>
+<header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div></header>
 <div class="layout">
 <section>
 <div class="eyebrow">The Christmas draw</div>
 <h1>Secret Santa<br><em>Roulette</em></h1>
-<p>Gather your group, spin the wheel, and find out who you’re shopping for.</p>
+<p>Pick your name, spin the wheel, and find out who you’re shopping for. Everyone spins on their own phone.</p>
 <div class="countdown" id="countdown"></div>
-<form id="setup" class="card">
-<p id="loaded" class="loaded" hidden>🎄 Names are already loaded from the shared link. Just press <b>Start the draw</b>.</p>
-<label for="names">Who’s playing?</label>
-<textarea id="names" placeholder="Alex&#10;Jamie&#10;Taylor" aria-describedby="instructions error"></textarea>
-<p id="instructions" class="note">Enter one name per line. Use nicknames to distinguish people with the same name.</p>
-<div class="row">
-<div><label for="budget">Gift budget <span class="optional">(optional)</span></label><input id="budget" placeholder="e.g. AED 100"></div>
-<div><label for="date">Exchange date <span class="optional">(optional)</span></label><input id="date" type="date"></div>
-</div>
-<p id="error" class="error" role="alert" hidden></p>
-<button>Start the draw</button>
-<div class="share">
-<button type="button" class="secondary" id="shareBtn">🔗 Copy share link with these names</button>
-<input id="shareLink" readonly hidden aria-label="Share link">
-<p id="shareMsg" class="note" hidden></p>
-</div>
-</form>
-<section id="draw" class="card" hidden>
-<div id="progress" class="eyebrow" style="color:#80542d"></div>
-<h2 id="player" tabindex="-1"></h2>
+
+<!-- Spin card -->
+<form id="join" class="card">
 <div class="details" id="details"></div>
-<p id="hint"></p>
-<p id="result" class="result" role="status" hidden></p>
+<label for="who">Who are you?</label>
+<select id="who" required><option value="">Loading names…</option></select>
+<p id="error" class="error" role="alert" hidden></p>
 <button id="spin">🎡 Spin to reveal</button>
-<button id="next" hidden>Hide and pass</button>
-<button id="restart" class="secondary" hidden>Start a new draw</button>
-<div class="chips" id="chips"></div>
+<button type="button" class="linkbtn" id="showView" hidden>Already spun on this phone? View my match</button>
+</form>
+
+<!-- Result card -->
+<section id="resultCard" class="card" hidden>
+<div class="eyebrow" style="color:#80542d" id="resultFor"></div>
+<p>You’re buying a gift for</p>
+<p id="result" class="result" role="status"></p>
+<p class="note small">Keep it secret! 🤫 You can see this again on this phone with “View my match”.</p>
+<button type="button" class="secondary" id="hideResult">Hide</button>
 </section>
-<p class="note">Play on one device. Pass it around and let each player reveal their own match. Keep this tab open until everyone has had a turn.</p>
+
+<!-- Progress card -->
+<section class="card" id="progressCard">
+<div class="stat"><b id="doneCount">–</b><span id="doneText">Loading…</span></div>
+<div class="bar"><i id="bar"></i></div>
+<p id="allDone" class="alldone" hidden>🎄 Everyone has spun! Happy gift shopping.</p>
+<div class="chips" id="chips"></div>
+<p class="note small" style="margin-bottom:0">✓ = already spun. Updates automatically.</p>
+</section>
 </section>
 <div class="wheel-area" aria-hidden="true">
 <div class="tree-top">⭐</div>
@@ -76,96 +84,35 @@ header .tag{margin-left:auto}button#reset{width:auto;margin:0;padding:6px 11px;b
 </div>
 </main>
 <script>
+/* Google Apps Script web app URL (from the Google Sheet in aihub08famrepo@gmail.com) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyhpIjAgswTFcWRcmD7eS0YzExuTYRQ6Iui5z4DGURly9YiYBTckNVP3V29sA9SKE7ZOQ/exec';
+
 const byId = id => document.getElementById(id);
-const setup = byId('setup');
-const draw = byId('draw');
-const namesInput = byId('names');
-const budgetInput = byId('budget');
-const dateInput = byId('date');
-const player = byId('player');
-const progress = byId('progress');
-const hint = byId('hint');
-const result = byId('result');
-const error = byId('error');
-const spin = byId('spin');
-const next = byId('next');
-const restart = byId('restart');
-const chips = byId('chips');
-const details = byId('details');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPIN_MS = 4000;
-const STORE_KEY = 'secret-santa-setup';
-let names = [];
-let matches = [];
-let turn = 0;
-let revealTimer;
+const MINE_KEY = 'secret-santa-mine';
 const wheel = byId('wheel');
 const labels = wheel.querySelector('.ornaments');
 const decorations = labels.innerHTML;
-let rotation = 0;
+const who = byId('who');
+let state = {participants: [], done: [], settings: {}};
+let busy = false;
 
-/* ---------- Saving & sharing the participant list ---------- */
-function currentSetup() {
-  return {names: namesInput.value.trim(), budget: budgetInput.value.trim(), date: dateInput.value};
+/* ---------- API ---------- */
+function connected() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL); }
+async function api(body) {
+  const res = body
+    ? await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)})
+    : await fetch(API_URL + '?t=' + Date.now());
+  if (!res.ok) throw new Error('Network error');
+  return res.json();
 }
-function applySetup(data) {
-  namesInput.value = data.names || '';
-  budgetInput.value = data.budget || '';
-  dateInput.value = data.date || '';
-}
-function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(currentSetup())); } catch (e) {}
-}
-function fromLink() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (!params.get('players')) return null;
-  return {names: params.get('players'), budget: params.get('budget') || '', date: params.get('date') || ''};
-}
-function shareUrl() {
-  const data = currentSetup();
-  const params = new URLSearchParams();
-  params.set('players', readNames().join('\n'));
-  if (data.budget) params.set('budget', data.budget);
-  if (data.date) params.set('date', data.date);
-  return location.origin + location.pathname + '#' + params.toString();
-}
-function loadInitial() {
-  const linked = fromLink();
-  if (linked) { applySetup(linked); byId('loaded').hidden = false; save(); return; }
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (stored) applySetup(stored);
-  } catch (e) {}
-}
-
-byId('shareBtn').addEventListener('click', async () => {
-  const msg = byId('shareMsg');
-  const field = byId('shareLink');
-  if (readNames().length < 2) {
-    msg.hidden = false; msg.className = 'note error';
-    msg.textContent = 'Add at least two names first.';
-    return;
-  }
-  const url = shareUrl();
-  history.replaceState(null, '', url);
-  field.value = url;
-  field.hidden = false;
-  msg.hidden = false; msg.className = 'note';
-  try {
-    await navigator.clipboard.writeText(url);
-    msg.textContent = '✅ Link copied. Anyone who opens it will see the names already filled in.';
-  } catch (e) {
-    field.select();
-    msg.textContent = 'Copy the link above and share it. Anyone who opens it will see the names already filled in.';
-  }
-});
 
 /* ---------- Wheel ---------- */
 function updateWheel(eligible) {
   const empty = eligible.length === 0;
   wheel.style.transition = 'none';
   wheel.style.transform = '';
-  rotation = 0;
   wheel.classList.toggle('named', !empty);
   if (empty) {
     wheel.style.background = '';
@@ -194,143 +141,149 @@ function updateWheel(eligible) {
   void wheel.offsetWidth;
   wheel.style.transition = '';
 }
-
-function readNames() {
-  return namesInput.value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+function wheelNames() {
+  const me = who.value;
+  return state.participants.filter(n => n !== me);
 }
 
-[namesInput, budgetInput, dateInput].forEach(el => el.addEventListener('input', () => {
-  save();
-  byId('shareLink').hidden = true;
-  byId('shareMsg').hidden = true;
-}));
-namesInput.addEventListener('input', () => updateWheel(readNames()));
+/* ---------- Rendering ---------- */
+const isDone = name => state.done.some(d => d.toLowerCase() === name.toLowerCase());
 
-function assign(count) {
-  const recipients = Array.from({length: count}, (_, index) => index);
-  do {
-    for (let index = count - 1; index > 0; index--) {
-      const swap = Math.floor(Math.random() * (index + 1));
-      [recipients[index], recipients[swap]] = [recipients[swap], recipients[index]];
-    }
-  } while (recipients.some((recipient, index) => recipient === index));
-  return recipients;
+function fillSelect(select, onlyDone) {
+  const current = select.value;
+  const opts = [new Option('Select your name', '')];
+  state.participants.forEach(name => {
+    const done = isDone(name);
+    const opt = new Option(done && !onlyDone ? name + '  ✓ done' : name, name);
+    if (!onlyDone && done) opt.disabled = true;
+    if (onlyDone && !done) opt.disabled = true;
+    opts.push(opt);
+  });
+  select.replaceChildren(...opts);
+  if ([...select.options].some(o => o.value === current && !o.disabled)) select.value = current;
 }
 
-function renderDetails() {
-  const data = currentSetup();
+function render() {
+  const total = state.participants.length;
+  const count = state.done.length;
+  byId('doneCount').textContent = count + ' / ' + total;
+  byId('doneText').textContent = total ? 'have spun' : 'Waiting for the organiser to add the names.';
+  byId('bar').style.width = total ? (count / total * 100) + '%' : '0';
+  byId('allDone').hidden = !(total && count >= total);
+  byId('chips').replaceChildren(...state.participants.map(name => {
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (isDone(name) ? ' done' : '');
+    chip.textContent = name;
+    return chip;
+  }));
+  byId('showView').hidden = !(myName() && isDone(myName()));
+  if (!busy) {
+    fillSelect(who, false);
+    updateWheel(wheelNames());
+  }
+  const details = byId('details');
   details.replaceChildren();
-  if (data.budget) details.append(Object.assign(document.createElement('span'), {className: 'pill', textContent: '💰 Budget: ' + data.budget}));
-  if (data.date) {
-    const d = new Date(data.date + 'T00:00:00');
-    const text = isNaN(d) ? data.date : d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+  const s = state.settings || {};
+  if (s.budget) details.append(Object.assign(document.createElement('span'), {className: 'pill', textContent: '💰 Budget: ' + s.budget}));
+  if (s.date) {
+    const d = new Date(s.date + 'T00:00:00');
+    const text = isNaN(d) ? s.date : d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
     details.append(Object.assign(document.createElement('span'), {className: 'pill', textContent: '📅 Exchange: ' + text}));
   }
 }
 
-function renderChips() {
-  chips.replaceChildren(...names.map((name, index) => {
-    const chip = document.createElement('span');
-    chip.className = 'chip' + (index < turn ? ' done' : index === turn ? ' now' : '');
-    chip.textContent = name;
-    return chip;
-  }));
-}
-
-function showTurn() {
-  const finished = turn === names.length;
-  updateWheel(finished ? [] : names.filter((_, index) => index !== turn));
-  result.hidden = true;
-  result.textContent = '';
-  progress.textContent = finished ? 'Draw complete' : 'Player ' + (turn + 1) + ' of ' + names.length;
-  player.textContent = finished ? 'Merry Christmas! 🎄' : names[turn] + ', it’s your turn.';
-  hint.textContent = finished ? 'Everyone has a gift recipient. Happy shopping!' : 'When you have the screen to yourself, spin to see who you’re buying for.';
-  spin.hidden = finished;
-  spin.disabled = false;
-  next.hidden = true;
-  restart.hidden = !finished;
-  renderChips();
-  if (finished) confetti(70);
-  player.focus();
-}
-
-setup.addEventListener('submit', event => {
-  event.preventDefault();
-  const entries = readNames();
-  const unique = new Set(entries.map(name => name.normalize('NFC').toLowerCase()));
-  const problem = entries.length < 2 ? 'Add at least two players.' :
-    unique.size !== entries.length ? 'Give each player a distinct name or nickname.' : '';
-  error.textContent = problem;
-  error.hidden = !problem;
-  if (problem) {
-    namesInput.focus();
+async function refresh() {
+  if (!connected()) {
+    byId('doneText').textContent = 'The draw isn’t connected to the Google Sheet yet.';
+    who.replaceChildren(new Option('Not connected yet', ''));
     return;
   }
-  save();
-  names = entries;
-  matches = assign(names.length);
-  turn = 0;
-  setup.hidden = true;
-  draw.hidden = false;
-  renderDetails();
-  showTurn();
-});
-
-spin.addEventListener('click', () => {
-  spin.disabled = true;
-  hint.textContent = 'Spinning… 🎅';
-  const recipient = matches[turn];
-  const sliceIndex = recipient > turn ? recipient - 1 : recipient;
-  rotation = 360 * 6 - sliceIndex * 360 / (names.length - 1);
-  wheel.style.transform = 'rotate(' + rotation + 'deg)';
-  const reveal = () => {
-    hint.textContent = 'You’re buying a gift for';
-    result.hidden = false;
-    result.textContent = '🎁 ' + names[matches[turn]];
-    next.textContent = turn === names.length - 1 ? 'Hide and finish' : 'Hide and pass';
-    next.hidden = false;
-    spin.hidden = true;
-    confetti(40);
-    next.focus();
-  };
-  if (reduceMotion) reveal();
-  else revealTimer = setTimeout(reveal, SPIN_MS);
-});
-
-next.addEventListener('click', () => {
-  turn++;
-  showTurn();
-  if (turn === names.length) {
-    names = [];
-    matches = [];
+  try {
+    const data = await api();
+    if (data && data.ok) { state = data; render(); }
+  } catch (e) {
+    byId('doneText').textContent = 'Can’t reach the draw right now. Retrying…';
   }
-});
-function returnToSetup() {
-  clearTimeout(revealTimer);
-  names = [];
-  matches = [];
-  turn = 0;
-  result.hidden = true;
-  result.textContent = '';
-  next.hidden = true;
-  draw.hidden = true;
-  setup.hidden = false;
-  updateWheel(readNames());
-  error.hidden = true;
-  error.textContent = '';
-  namesInput.focus();
 }
 
-restart.addEventListener('click', returnToSetup);
-byId('reset').addEventListener('click', () => {
-  setup.reset();
-  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-  history.replaceState(null, '', location.pathname + location.search);
-  byId('loaded').hidden = true;
-  byId('shareLink').hidden = true;
-  byId('shareMsg').hidden = true;
-  returnToSetup();
+function showError(el, msg) { el.textContent = msg; el.hidden = !msg; }
+
+function showResult(giver, recipient) {
+  byId('join').hidden = true;
+  byId('resultCard').hidden = false;
+  byId('resultFor').textContent = giver;
+  byId('result').textContent = '🎁 ' + recipient;
+  try { localStorage.setItem(MINE_KEY, JSON.stringify({giver})); } catch (e) {}
+}
+
+/* ---------- Spin ---------- */
+byId('join').addEventListener('submit', async event => {
+  event.preventDefault();
+  const err = byId('error');
+  const name = who.value;
+  const pin = deviceId();
+  if (!name) return showError(err, 'Pick your name first.');
+  showError(err, '');
+  const button = byId('spin');
+  button.disabled = true;
+  button.textContent = 'Drawing… 🎅';
+  busy = true;
+  const eligible = wheelNames();
+  updateWheel(eligible);
+  wheel.classList.add('waiting');
+  const r0 = wheel.getBoundingClientRect();
+  if (r0.top < 0 || r0.bottom > innerHeight) wheel.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'center'});
+  try {
+    const data = await api({action: 'spin', name, pin});
+    wheel.classList.remove('waiting');
+    if (!data.ok) throw new Error(data.error || 'Something went wrong.');
+    const index = Math.max(0, eligible.indexOf(data.recipient));
+    void wheel.offsetWidth;
+    wheel.style.transform = 'rotate(' + (360 * 6 - index * 360 / eligible.length) + 'deg)';
+    await new Promise(r => setTimeout(r, reduceMotion ? 0 : SPIN_MS));
+    showResult(data.giver, data.recipient);
+    byId('resultCard').scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'center'});
+    confetti(50);
+  } catch (e) {
+    wheel.classList.remove('waiting');
+    showError(err, e.message === 'Failed to fetch' ? 'Couldn’t reach the draw. Check your connection and try again.' : e.message);
+  } finally {
+    busy = false;
+    button.disabled = false;
+    button.textContent = '🎡 Spin to reveal';
+    refresh();
+  }
 });
+
+/* ---------- View my match (same phone only) ---------- */
+function deviceId() {
+  let id = '';
+  try { id = localStorage.getItem('secret-santa-device') || ''; } catch (e) {}
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('secret-santa-device', id); } catch (e) {}
+  }
+  return id;
+}
+function myName() {
+  try { return (JSON.parse(localStorage.getItem(MINE_KEY) || 'null') || {}).giver || ''; } catch (e) { return ''; }
+}
+byId('showView').addEventListener('click', async () => {
+  const err = byId('error');
+  showError(err, '');
+  try {
+    const data = await api({action: 'view', name: myName(), pin: deviceId()});
+    if (!data.ok) throw new Error(data.error || 'Something went wrong.');
+    showResult(data.giver, data.recipient);
+  } catch (e) {
+    showError(err, e.message === 'Failed to fetch' ? 'Couldn’t reach the draw. Try again.' : e.message);
+  }
+});
+byId('hideResult').addEventListener('click', () => {
+  byId('resultCard').hidden = true;
+  byId('join').hidden = false;
+});
+who.addEventListener('change', () => updateWheel(wheelNames()));
 
 /* ---------- Festive extras ---------- */
 function confetti(count) {
@@ -351,7 +304,6 @@ function confetti(count) {
     setTimeout(() => el.remove(), 5000);
   }
 }
-
 function countdown() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -362,7 +314,6 @@ function countdown() {
   const days = Math.round((xmas - today) / 86400000);
   el.textContent = '🎄 ' + days + (days === 1 ? ' day' : ' days') + ' to Christmas';
 }
-
 (function lights() {
   const box = byId('lights');
   const colors = ['#ff4d5e', '#ffd25e', '#5fe08f', '#5eb6ff', '#ff9a3c'];
@@ -374,7 +325,6 @@ function countdown() {
     box.append(bulb);
   }
 })();
-
 (function snow() {
   if (reduceMotion) return;
   const canvas = byId('snow');
@@ -401,9 +351,10 @@ function countdown() {
   size(); frame();
 })();
 
-loadInitial();
-updateWheel(readNames());
 countdown();
+updateWheel([]);
+refresh();
+setInterval(() => { if (!busy && !document.hidden) refresh(); }, 8000);
 </script>
 </body>
 </html>
