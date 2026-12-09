@@ -32,6 +32,25 @@ select{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;backgr
 .alldone{background:#28604a;color:#fff8e9!important;border-radius:12px;padding:12px 14px;font-weight:700;text-align:center}
 .wheel.waiting{animation:wobble .5s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .small{font-size:13px}
+
+main{max-width:1380px}
+.page{display:grid;grid-template-columns:290px 1fr;gap:44px;align-items:start;padding-top:36px}
+.page .layout{padding-top:0;gap:48px}
+.page h1{font-size:clamp(48px,6.4vw,92px)}
+.roster{position:sticky;top:46px;background:#ffffff0d;border:1px solid #ffffff22;border-radius:20px;padding:20px;backdrop-filter:blur(6px);max-height:calc(100vh - 70px);overflow:auto}
+.roster-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.roster .count{font-size:13px;color:#c7d7c9}.roster .count b{font:700 22px Georgia,serif;color:#f2bd76}
+.roster .bar{background:#ffffff1f;margin:12px 0 14px}
+.roster ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.roster li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;background:#ffffff0b;font-weight:650;transition:background .4s}
+.roster li span:first-child{overflow-wrap:anywhere}
+.roster li.done{background:#28604a55}
+.badge{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:#ffffff18;color:#e8d9bd;white-space:nowrap}
+.done .badge{background:#5fbf8a;color:#0b241e}
+.roster li.just{animation:flash 1.6s}@keyframes flash{0%,40%{background:#f2bd7688}}
+.roster .alldone{margin:0 0 12px}
+.roster-note{font-size:12px;color:#9fb5a5;margin:12px 0 0}
+@media(max-width:1000px){.page{grid-template-columns:1fr;gap:30px}.roster{position:static;max-height:none}.roster ul{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 </style>
 </head>
 <body>
@@ -39,6 +58,14 @@ select{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;backgr
 <div class="lights" aria-hidden="true" id="lights"></div>
 <main>
 <header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div></header>
+<div class="page">
+<aside class="roster" aria-label="Participants">
+<div class="roster-head"><span class="eyebrow">Participants</span><span class="count"><b id="doneCount">–</b> <span id="doneText">Loading…</span></span></div>
+<div class="bar"><i id="bar"></i></div>
+<p id="allDone" class="alldone" hidden>🎄 Everyone has spun!</p>
+<ul id="roster"></ul>
+<p class="roster-note">Updates automatically.</p>
+</aside>
 <div class="layout">
 <section>
 <div class="eyebrow">The Christmas draw</div>
@@ -65,14 +92,7 @@ select{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;backgr
 <button type="button" class="secondary" id="hideResult">Hide</button>
 </section>
 
-<!-- Progress card -->
-<section class="card" id="progressCard">
-<div class="stat"><b id="doneCount">–</b><span id="doneText">Loading…</span></div>
-<div class="bar"><i id="bar"></i></div>
-<p id="allDone" class="alldone" hidden>🎄 Everyone has spun! Happy gift shopping.</p>
-<div class="chips" id="chips"></div>
-<p class="note small" style="margin-bottom:0">✓ = already spun. Updates automatically.</p>
-</section>
+
 </section>
 <div class="wheel-area" aria-hidden="true">
 <div class="tree-top">⭐</div>
@@ -80,6 +100,7 @@ select{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;backgr
 <div class="wheel" id="wheel"><div class="ornaments">
 <b style="--angle:0deg">✦</b><b style="--angle:45deg">❄</b><b style="--angle:90deg">✦</b><b style="--angle:135deg">❄</b><b style="--angle:180deg">✦</b><b style="--angle:225deg">❄</b><b style="--angle:270deg">✦</b><b style="--angle:315deg">❄</b>
 </div><span>🎁</span></div>
+</div>
 </div>
 </div>
 </main>
@@ -166,15 +187,24 @@ function fillSelect(select, onlyDone) {
 function render() {
   const total = state.participants.length;
   const count = state.done.length;
-  byId('doneCount').textContent = count + ' / ' + total;
-  byId('doneText').textContent = total ? 'have spun' : 'Waiting for the organiser to add the names.';
+  byId('doneCount').textContent = total ? count + ' / ' + total : '';
+  byId('doneText').textContent = total ? 'done' : 'Waiting for names…';
   byId('bar').style.width = total ? (count / total * 100) + '%' : '0';
   byId('allDone').hidden = !(total && count >= total);
-  byId('chips').replaceChildren(...state.participants.map(name => {
-    const chip = document.createElement('span');
-    chip.className = 'chip' + (isDone(name) ? ' done' : '');
-    chip.textContent = name;
-    return chip;
+  const roster = byId('roster');
+  const before = new Set([...roster.querySelectorAll('li.done')].map(li => li.dataset.name));
+  roster.replaceChildren(...state.participants.map(name => {
+    const done = isDone(name);
+    const li = document.createElement('li');
+    li.dataset.name = name;
+    li.className = (done ? 'done' : '') + (done && roster.childElementCount && !before.has(name) ? ' just' : '');
+    const label = document.createElement('span');
+    label.textContent = name;
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = done ? '✓ Done' : '⏳ Not yet spun';
+    li.append(label, badge);
+    return li;
   }));
   byId('showView').hidden = !(myName() && isDone(myName()));
   if (!busy) {
@@ -354,7 +384,7 @@ function countdown() {
 countdown();
 updateWheel([]);
 refresh();
-setInterval(() => { if (!busy && !document.hidden) refresh(); }, 8000);
+setInterval(() => { if (!busy && !document.hidden) refresh(); }, 5000);
 </script>
 </body>
 </html>
