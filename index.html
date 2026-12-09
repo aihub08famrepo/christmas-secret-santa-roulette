@@ -62,7 +62,7 @@ main{max-width:1380px}
 <aside class="roster" aria-label="Participants">
 <div class="roster-head"><span class="eyebrow">Participants</span><span class="count"><b id="doneCount">–</b> <span id="doneText">Loading…</span></span></div>
 <div class="bar"><i id="bar"></i></div>
-<p id="allDone" class="alldone" hidden>🎄 Everyone has spun!</p>
+<p id="allDone" class="alldone" hidden>🎄 Everyone is done!</p>
 <ul id="roster"></ul>
 <p class="roster-note">Updates automatically.</p>
 </aside>
@@ -202,7 +202,7 @@ function render() {
     label.textContent = name;
     const badge = document.createElement('span');
     badge.className = 'badge';
-    badge.textContent = done ? '✓ Done' : '⏳ Not spun';
+    badge.textContent = done ? '✓ Done' : '⏳ Not yet spin';
     li.append(label, badge);
     return li;
   }));
