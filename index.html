@@ -207,7 +207,7 @@ function render() {
     return li;
   }));
   byId('showView').hidden = !(myName() && isDone(myName()));
-  if (!busy) {
+  if (!busy && byId('resultCard').hidden) {
     fillSelect(who, false);
     updateWheel(wheelNames());
   }
@@ -312,6 +312,7 @@ byId('showView').addEventListener('click', async () => {
 byId('hideResult').addEventListener('click', () => {
   byId('resultCard').hidden = true;
   byId('join').hidden = false;
+  render();
 });
 who.addEventListener('change', () => updateWheel(wheelNames()));
 
