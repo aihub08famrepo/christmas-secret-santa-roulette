@@ -3,14 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa Roulette</title>
+<title>Secret Santa Roulette 🎄</title>
+<meta name="description" content="Spin the wheel to find out who you're buying a Christmas gift for.">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4df;background:radial-gradient(ellipse at 78% 28%,#204b3c,transparent 60%),#0b241e;font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff28;padding-bottom:20px;font-size:14px}.brand{font-weight:750}.tag,.eyebrow{color:#e8c380;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800}.layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:48px}h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(52px,8vw,105px);line-height:.91;letter-spacing:-.065em;margin:14px 0 20px}h1 em{color:#f2bd76;font-weight:400}p{line-height:1.55;color:#c7d7c9}.card{background:#fff3dc;color:#20382e;border-radius:20px;padding:22px;box-shadow:0 18px 40px #03110f55;margin-top:26px}.card p{color:#4c6156;margin:8px 0 14px}.card h2{font-size:27px}label{display:block;font-weight:700;margin-bottom:8px}textarea{width:100%;resize:vertical;min-height:105px;padding:11px;border:1px solid #8a9b8d;border-radius:9px;background:#fffbef;font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:9px;background:#a62432;color:#fff8e9;padding:12px 18px;font:700 15px system-ui;width:100%;margin-top:10px}button:hover{background:#861928}button.secondary{background:transparent;border:1px solid #697c70;color:#263d33}button:disabled{opacity:.65;cursor:wait}:focus-visible{outline:3px solid #db8c39;outline-offset:3px}.error{color:#8f1727!important;font-weight:700}.wheel-area{position:relative;margin:auto;width:min(100%,460px);text-align:center}.wheel{aspect-ratio:1;border:10px solid #e5bc73;border-radius:50%;background:repeating-conic-gradient(from -22.5deg,#b52f40 0 44deg,#efd59a 44deg 45deg,#27604a 45deg 89deg,#efd59a 89deg 90deg);box-shadow:0 0 0 4px #9b6c39,0 25px 60px #04150f99,inset 0 0 60px #0005;display:grid;place-items:center;transition:transform 1.75s cubic-bezier(.15,.75,.16,1)}.wheel span{display:grid;place-items:center;width:32%;aspect-ratio:1;background:#f9e4b8;border:4px double #955f37;border-radius:50%;font-size:clamp(30px,7vw,68px);z-index:1}.ornaments{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ornaments b{position:absolute;font-size:clamp(18px,4vw,37px);transform:rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));text-shadow:0 2px 5px #0005}.wheel{position:relative;container-type:inline-size}.ornaments b{--radius:34cqi}.pointer{position:absolute;z-index:2;left:50%;top:-14px;transform:translateX(-50%);width:32px;height:37px;background:#ffda94;clip-path:polygon(0 0,100% 0,50% 100%)}.result{margin:14px 0!important;font:700 30px Georgia,serif;color:#922234!important;overflow-wrap:anywhere}.note{font-size:13px;margin-top:18px}.card[hidden],[hidden]{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr;gap:36px;padding-top:30px}.wheel-area{width:min(75%,340px)}main{padding-inline:20px}}@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4df;background:radial-gradient(ellipse at 78% 28%,#204b3c,transparent 60%),#0b241e;font:16px system-ui,sans-serif;overflow-x:hidden}main{position:relative;z-index:1;max-width:1140px;margin:auto;padding:46px 28px 56px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff28;padding-bottom:20px;font-size:14px;gap:12px;flex-wrap:wrap}.brand{font-weight:750}.tag,.eyebrow{color:#e8c380;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800}.layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:48px}h1,h2{font-family:Georgia,serif;margin:0}h1{font-size:clamp(52px,8vw,105px);line-height:.91;letter-spacing:-.065em;margin:14px 0 20px}h1 em{color:#f2bd76;font-weight:400}p{line-height:1.55;color:#c7d7c9}.card{background:#fff3dc;color:#20382e;border-radius:20px;padding:22px;box-shadow:0 18px 40px #03110f55;margin-top:26px}.card p{color:#4c6156;margin:8px 0 14px}.card h2{font-size:27px}label{display:block;font-weight:700;margin-bottom:8px}textarea,input{width:100%;padding:11px;border:1px solid #8a9b8d;border-radius:9px;background:#fffbef;font:inherit;color:inherit}textarea{resize:vertical;min-height:105px}button{cursor:pointer;border:0;border-radius:9px;background:#a62432;color:#fff8e9;padding:12px 18px;font:700 15px system-ui;width:100%;margin-top:10px}button:hover{background:#861928}button.secondary{background:transparent;border:1px solid #697c70;color:#263d33}button.secondary:hover{background:#20382e10}button:disabled{opacity:.65;cursor:wait}:focus-visible{outline:3px solid #db8c39;outline-offset:3px}.error{color:#8f1727!important;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.row label{font-size:14px}.optional{font-weight:400;color:#6b7d72}
+.loaded{background:#e6f1e4;border:1px solid #9fc19a;color:#24502f!important;border-radius:9px;padding:9px 12px;font-size:14px}
+.share{margin-top:14px;padding-top:14px;border-top:1px dashed #b9a684}.share .note{margin:6px 0 0}.share input{font-size:13px;margin-top:8px}
+.details{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.pill{background:#f3dfb4;color:#6a3f1f;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}.chip{font-size:12px;padding:4px 9px;border-radius:99px;background:#20382e14;color:#4c6156}.chip.done{background:#28604a;color:#fff8e9}.chip.done:before{content:"✓ "}.chip.now{background:#a62432;color:#fff8e9}
+.wheel-area{position:relative;margin:auto;width:min(100%,460px);text-align:center}.wheel{aspect-ratio:1;border:10px solid #e5bc73;border-radius:50%;background:repeating-conic-gradient(from -22.5deg,#b52f40 0 44deg,#efd59a 44deg 45deg,#27604a 45deg 89deg,#efd59a 89deg 90deg);box-shadow:0 0 0 4px #9b6c39,0 25px 60px #04150f99,inset 0 0 60px #0005;display:grid;place-items:center;transition:transform 4s cubic-bezier(.12,.72,.1,1)}.wheel span{display:grid;place-items:center;width:32%;aspect-ratio:1;background:#f9e4b8;border:4px double #955f37;border-radius:50%;font-size:clamp(30px,7vw,68px);z-index:1}.ornaments{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.ornaments b{position:absolute;font-size:clamp(18px,4vw,37px);transform:rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));text-shadow:0 2px 5px #0005}.wheel{position:relative;container-type:inline-size}.ornaments b{--radius:34cqi}.pointer{position:absolute;z-index:2;left:50%;top:-14px;transform:translateX(-50%);width:32px;height:37px;background:#ffda94;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 3px 3px #0006)}
+.tree-top{position:absolute;z-index:3;left:50%;top:-52px;transform:translateX(-50%);font-size:34px;animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{filter:drop-shadow(0 0 12px #ffd77a)}}
+.result{margin:14px 0!important;font:700 30px Georgia,serif;color:#922234!important;overflow-wrap:anywhere;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}.note{font-size:13px;margin-top:18px}.card[hidden],[hidden]{display:none!important}
+/* string of lights */
+.lights{position:fixed;top:0;left:0;right:0;height:34px;z-index:2;display:flex;justify-content:space-around;pointer-events:none;background:linear-gradient(#0b241e,transparent)}.lights:before{content:"";position:absolute;left:0;right:0;top:6px;height:12px;border-bottom:2px solid #2d3b33;border-radius:0 0 50% 50%/0 0 100% 100%}.lights i{position:relative;top:14px;width:10px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 4px 14px 2px var(--c);animation:twinkle 1.6s infinite alternate;animation-delay:var(--d)}.lights i:before{content:"";position:absolute;top:-4px;left:2px;width:6px;height:5px;background:#2d3b33;border-radius:2px}@keyframes twinkle{to{opacity:.35;box-shadow:none}}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+.countdown{display:inline-block;margin-top:4px;background:#ffffff12;border:1px solid #ffffff26;border-radius:99px;padding:6px 14px;font-size:14px;color:#f2d9a8}
+.confetti{position:fixed;top:-20px;z-index:5;pointer-events:none;font-size:20px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(var(--r))}}
+@media(max-width:780px){.layout{grid-template-columns:1fr;gap:56px;padding-top:30px}.wheel-area{width:min(75%,340px);margin-top:20px}main{padding-inline:20px}.row{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.wheel{transition:none}.lights i,.tree-top,.result{animation:none}}
 .wheel.named .ornaments b{font-size:clamp(7px,var(--label-size),19px);font-weight:800;max-width:31%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(var(--angle)) translateY(-34cqi) rotate(var(--label-angle));color:#fff9e8;text-shadow:0 1px 3px #000}.wheel.named span{width:25%;font-size:clamp(24px,5vw,49px)}
-header .tag{margin-left:auto}button#reset{width:auto;margin:0 0 0 14px;padding:6px 11px;background:transparent;border:1px solid #ffffff55;color:#fff4df}button#reset:hover{background:#ffffff16}
+header .tag{margin-left:auto}button#reset{width:auto;margin:0;padding:6px 11px;background:transparent;border:1px solid #ffffff55;color:#fff4df}button#reset:hover{background:#ffffff16}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true" id="lights"></div>
 <main>
 <header><div class="brand">✦ Secret Santa Roulette</div><div class="tag">Christmas gift exchange</div><button type="button" id="reset">Reset</button></header>
 <div class="layout">
@@ -18,25 +35,39 @@ header .tag{margin-left:auto}button#reset{width:auto;margin:0 0 0 14px;padding:6
 <div class="eyebrow">The Christmas draw</div>
 <h1>Secret Santa<br><em>Roulette</em></h1>
 <p>Gather your group, spin the wheel, and find out who you’re shopping for.</p>
+<div class="countdown" id="countdown"></div>
 <form id="setup" class="card">
+<p id="loaded" class="loaded" hidden>🎄 Names are already loaded from the shared link. Just press <b>Start the draw</b>.</p>
 <label for="names">Who’s playing?</label>
 <textarea id="names" placeholder="Alex&#10;Jamie&#10;Taylor" aria-describedby="instructions error"></textarea>
 <p id="instructions" class="note">Enter one name per line. Use nicknames to distinguish people with the same name.</p>
+<div class="row">
+<div><label for="budget">Gift budget <span class="optional">(optional)</span></label><input id="budget" placeholder="e.g. AED 100"></div>
+<div><label for="date">Exchange date <span class="optional">(optional)</span></label><input id="date" type="date"></div>
+</div>
 <p id="error" class="error" role="alert" hidden></p>
 <button>Start the draw</button>
+<div class="share">
+<button type="button" class="secondary" id="shareBtn">🔗 Copy share link with these names</button>
+<input id="shareLink" readonly hidden aria-label="Share link">
+<p id="shareMsg" class="note" hidden></p>
+</div>
 </form>
 <section id="draw" class="card" hidden>
 <div id="progress" class="eyebrow" style="color:#80542d"></div>
 <h2 id="player" tabindex="-1"></h2>
+<div class="details" id="details"></div>
 <p id="hint"></p>
 <p id="result" class="result" role="status" hidden></p>
-<button id="spin">Spin to reveal</button>
+<button id="spin">🎡 Spin to reveal</button>
 <button id="next" hidden>Hide and pass</button>
 <button id="restart" class="secondary" hidden>Start a new draw</button>
+<div class="chips" id="chips"></div>
 </section>
 <p class="note">Play on one device. Pass it around and let each player reveal their own match. Keep this tab open until everyone has had a turn.</p>
 </section>
 <div class="wheel-area" aria-hidden="true">
+<div class="tree-top">⭐</div>
 <div class="pointer"></div>
 <div class="wheel" id="wheel"><div class="ornaments">
 <b style="--angle:0deg">✦</b><b style="--angle:45deg">❄</b><b style="--angle:90deg">✦</b><b style="--angle:135deg">❄</b><b style="--angle:180deg">✦</b><b style="--angle:225deg">❄</b><b style="--angle:270deg">✦</b><b style="--angle:315deg">❄</b>
@@ -49,6 +80,8 @@ const byId = id => document.getElementById(id);
 const setup = byId('setup');
 const draw = byId('draw');
 const namesInput = byId('names');
+const budgetInput = byId('budget');
+const dateInput = byId('date');
 const player = byId('player');
 const progress = byId('progress');
 const hint = byId('hint');
@@ -57,6 +90,11 @@ const error = byId('error');
 const spin = byId('spin');
 const next = byId('next');
 const restart = byId('restart');
+const chips = byId('chips');
+const details = byId('details');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPIN_MS = 4000;
+const STORE_KEY = 'secret-santa-setup';
 let names = [];
 let matches = [];
 let turn = 0;
@@ -66,6 +104,63 @@ const labels = wheel.querySelector('.ornaments');
 const decorations = labels.innerHTML;
 let rotation = 0;
 
+/* ---------- Saving & sharing the participant list ---------- */
+function currentSetup() {
+  return {names: namesInput.value.trim(), budget: budgetInput.value.trim(), date: dateInput.value};
+}
+function applySetup(data) {
+  namesInput.value = data.names || '';
+  budgetInput.value = data.budget || '';
+  dateInput.value = data.date || '';
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(currentSetup())); } catch (e) {}
+}
+function fromLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.get('players')) return null;
+  return {names: params.get('players'), budget: params.get('budget') || '', date: params.get('date') || ''};
+}
+function shareUrl() {
+  const data = currentSetup();
+  const params = new URLSearchParams();
+  params.set('players', readNames().join('\n'));
+  if (data.budget) params.set('budget', data.budget);
+  if (data.date) params.set('date', data.date);
+  return location.origin + location.pathname + '#' + params.toString();
+}
+function loadInitial() {
+  const linked = fromLink();
+  if (linked) { applySetup(linked); byId('loaded').hidden = false; save(); return; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (stored) applySetup(stored);
+  } catch (e) {}
+}
+
+byId('shareBtn').addEventListener('click', async () => {
+  const msg = byId('shareMsg');
+  const field = byId('shareLink');
+  if (readNames().length < 2) {
+    msg.hidden = false; msg.className = 'note error';
+    msg.textContent = 'Add at least two names first.';
+    return;
+  }
+  const url = shareUrl();
+  history.replaceState(null, '', url);
+  field.value = url;
+  field.hidden = false;
+  msg.hidden = false; msg.className = 'note';
+  try {
+    await navigator.clipboard.writeText(url);
+    msg.textContent = '✅ Link copied. Anyone who opens it will see the names already filled in.';
+  } catch (e) {
+    field.select();
+    msg.textContent = 'Copy the link above and share it. Anyone who opens it will see the names already filled in.';
+  }
+});
+
+/* ---------- Wheel ---------- */
 function updateWheel(eligible) {
   const empty = eligible.length === 0;
   wheel.style.transition = 'none';
@@ -104,6 +199,11 @@ function readNames() {
   return namesInput.value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
 }
 
+[namesInput, budgetInput, dateInput].forEach(el => el.addEventListener('input', () => {
+  save();
+  byId('shareLink').hidden = true;
+  byId('shareMsg').hidden = true;
+}));
 namesInput.addEventListener('input', () => updateWheel(readNames()));
 
 function assign(count) {
@@ -117,18 +217,40 @@ function assign(count) {
   return recipients;
 }
 
+function renderDetails() {
+  const data = currentSetup();
+  details.replaceChildren();
+  if (data.budget) details.append(Object.assign(document.createElement('span'), {className: 'pill', textContent: '💰 Budget: ' + data.budget}));
+  if (data.date) {
+    const d = new Date(data.date + 'T00:00:00');
+    const text = isNaN(d) ? data.date : d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+    details.append(Object.assign(document.createElement('span'), {className: 'pill', textContent: '📅 Exchange: ' + text}));
+  }
+}
+
+function renderChips() {
+  chips.replaceChildren(...names.map((name, index) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (index < turn ? ' done' : index === turn ? ' now' : '');
+    chip.textContent = name;
+    return chip;
+  }));
+}
+
 function showTurn() {
   const finished = turn === names.length;
   updateWheel(finished ? [] : names.filter((_, index) => index !== turn));
   result.hidden = true;
   result.textContent = '';
   progress.textContent = finished ? 'Draw complete' : 'Player ' + (turn + 1) + ' of ' + names.length;
-  player.textContent = finished ? 'Merry Christmas!' : names[turn] + ', it’s your turn.';
-  hint.textContent = finished ? 'Everyone has a gift recipient.' : 'When you have the screen to yourself, spin to see who you’re buying for.';
+  player.textContent = finished ? 'Merry Christmas! 🎄' : names[turn] + ', it’s your turn.';
+  hint.textContent = finished ? 'Everyone has a gift recipient. Happy shopping!' : 'When you have the screen to yourself, spin to see who you’re buying for.';
   spin.hidden = finished;
   spin.disabled = false;
   next.hidden = true;
   restart.hidden = !finished;
+  renderChips();
+  if (finished) confetti(70);
   player.focus();
 }
 
@@ -144,32 +266,35 @@ setup.addEventListener('submit', event => {
     namesInput.focus();
     return;
   }
+  save();
   names = entries;
   matches = assign(names.length);
   turn = 0;
   setup.hidden = true;
   draw.hidden = false;
+  renderDetails();
   showTurn();
 });
 
 spin.addEventListener('click', () => {
   spin.disabled = true;
-  hint.textContent = 'Spinning…';
+  hint.textContent = 'Spinning… 🎅';
   const recipient = matches[turn];
   const sliceIndex = recipient > turn ? recipient - 1 : recipient;
-  rotation = 1800 - sliceIndex * 360 / (names.length - 1);
+  rotation = 360 * 6 - sliceIndex * 360 / (names.length - 1);
   wheel.style.transform = 'rotate(' + rotation + 'deg)';
   const reveal = () => {
     hint.textContent = 'You’re buying a gift for';
     result.hidden = false;
-    result.textContent = names[matches[turn]];
+    result.textContent = '🎁 ' + names[matches[turn]];
     next.textContent = turn === names.length - 1 ? 'Hide and finish' : 'Hide and pass';
     next.hidden = false;
     spin.hidden = true;
+    confetti(40);
     next.focus();
   };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
-  else revealTimer = setTimeout(reveal, 1750);
+  if (reduceMotion) reveal();
+  else revealTimer = setTimeout(reveal, SPIN_MS);
 });
 
 next.addEventListener('click', () => {
@@ -199,8 +324,86 @@ function returnToSetup() {
 restart.addEventListener('click', returnToSetup);
 byId('reset').addEventListener('click', () => {
   setup.reset();
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  byId('loaded').hidden = true;
+  byId('shareLink').hidden = true;
+  byId('shareMsg').hidden = true;
   returnToSetup();
 });
+
+/* ---------- Festive extras ---------- */
+function confetti(count) {
+  if (reduceMotion) return;
+  const pieces = ['❄', '✦', '🎁', '⭐', '🎄', '●'];
+  const colors = ['#f2bd76', '#e33b4c', '#5fbf8a', '#fff4df'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'confetti';
+    el.textContent = pieces[i % pieces.length];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.color = colors[i % colors.length];
+    el.style.fontSize = 12 + Math.random() * 16 + 'px';
+    el.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    el.style.animationDuration = 2.2 + Math.random() * 2 + 's';
+    el.style.animationDelay = Math.random() * 0.6 + 's';
+    document.body.append(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+function countdown() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let xmas = new Date(now.getFullYear(), 11, 25);
+  const el = byId('countdown');
+  if (today.getTime() === xmas.getTime()) { el.textContent = '🎄 Merry Christmas!'; return; }
+  if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+  const days = Math.round((xmas - today) / 86400000);
+  el.textContent = '🎄 ' + days + (days === 1 ? ' day' : ' days') + ' to Christmas';
+}
+
+(function lights() {
+  const box = byId('lights');
+  const colors = ['#ff4d5e', '#ffd25e', '#5fe08f', '#5eb6ff', '#ff9a3c'];
+  const count = Math.max(10, Math.round(innerWidth / 55));
+  for (let i = 0; i < count; i++) {
+    const bulb = document.createElement('i');
+    bulb.style.setProperty('--c', colors[i % colors.length]);
+    bulb.style.setProperty('--d', (i % 3) * 0.5 + 's');
+    box.append(bulb);
+  }
+})();
+
+(function snow() {
+  if (reduceMotion) return;
+  const canvas = byId('snow');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+  function size() {
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    flakes = Array.from({length: Math.round(innerWidth / 14)}, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: 0.8 + Math.random() * 2.4, s: 0.3 + Math.random() * 0.9, w: Math.random() * Math.PI * 2
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const f of flakes) {
+      f.y += f.s; f.w += 0.01; f.x += Math.sin(f.w) * 0.4;
+      if (f.y > canvas.height + 5) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', size);
+  size(); frame();
+})();
+
+loadInitial();
+updateWheel(readNames());
+countdown();
 </script>
 </body>
 </html>
