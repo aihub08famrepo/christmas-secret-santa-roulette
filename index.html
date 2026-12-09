@@ -202,7 +202,7 @@ function render() {
     label.textContent = name;
     const badge = document.createElement('span');
     badge.className = 'badge';
-    badge.textContent = done ? '✓ Done' : '⏳ Not yet spun';
+    badge.textContent = done ? '✓ Done' : '⏳ Not spun';
     li.append(label, badge);
     return li;
   }));
